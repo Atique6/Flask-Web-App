@@ -1,4 +1,4 @@
-from website import createa_app
+from website import create_app
 import mysql.connector
 
 database = mysql.connector.connect(
@@ -8,7 +8,7 @@ database = mysql.connector.connect(
 )
 cursor = database.cursor()
 
-app = createa_app()
+app = create_app()
 
 if __name__ == '__main__':   
     app.run(debug=True, port=5001)
