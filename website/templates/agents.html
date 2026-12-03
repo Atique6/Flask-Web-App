@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Agents | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">REAL ESTATE AGENTS</span><h1>Browse Agents</h1><p>A customer can work with multiple agents and can dismiss an agent at any time.</p></div></section>
+<section class="cards-page"><div class="container"><div class="row">
+{% for agent in agents %}<div class="col-lg-4 col-md-6 mb-4"><div class="agent-card"><div class="agent-avatar"><i class="fa fa-user"></i></div><h4>{{ agent.person.full_name }}</h4><p>{{ agent.agency or 'Independent Realtor' }}</p><div class="agent-meta"><span>License: {{ agent.license_number }}</span><span>{{ agent.person.email }}</span></div>{% if user.is_customer() %}<form method="POST" action="{{ url_for('views.toggle_agent', agent_id=agent.person_id, license_number=agent.license_number) }}"><button class="btn {% if (agent.person_id,agent.license_number) in my_links %}btn-outline-danger{% else %}btn-homegrid{% endif %} btn-block">{% if (agent.person_id,agent.license_number) in my_links %}Dismiss Agent{% else %}Work With Agent{% endif %}</button></form>{% endif %}</div></div>{% endfor %}
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Offers | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">OFFERS</span><h1>Relevant Offers</h1><p>Offers involving you or your clients.</p></div></section>
+<section class="table-page"><div class="container"><div class="table-responsive table-card"><table class="table"><thead><tr><th>Offer</th><th>Property</th><th>Buyer(s)</th><th>Seller(s)</th><th>Amount</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for offer in offers %}<tr>
+  <td>#{{ offer.offer_number }}</td>
+  <td><a href="{{ url_for('views.property_detail', property_id=offer.property_id) }}">{{ offer.property.title }}</a></td>
+  <td>{% for p in offer.buyers %}{{ p.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+  <td>{% for p in offer.sellers %}{{ p.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+  <td>${{ '{:,.0f}'.format(offer.asking_price) }}</td><td>{{ offer.deadline or '—' }}</td><td><span class="badge {% if offer.status=='Accepted' %}badge-success{% elif offer.status=='Rejected' %}badge-danger{% elif offer.status=='Pending' %}badge-warning{% else %}badge-secondary{% endif %}">{{ offer.status }}</span></td>
+  <td class="text-nowrap">
+    {% if offer.is_active %}
+      {% set buyer_ids = offer.buy_links|map(attribute='buyer_id')|list %}
+      {% set seller_ids = offer.sell_links|map(attribute='seller_id')|list %}
+      {% if (user.is_customer() and user.person_id in buyer_ids) or user.is_realtor() %}<a class="btn btn-sm btn-outline-homegrid" href="{{ url_for('views.edit_offer', property_id=offer.property_id, offer_number=offer.offer_number) }}">Edit</a>{% endif %}
+      {% if user.is_customer() and user.person_id in seller_ids %}<form class="d-inline" method="POST" action="{{ url_for('views.offer_action', property_id=offer.property_id, offer_number=offer.offer_number, action='accept') }}"><button class="btn btn-sm btn-success">Accept</button></form><form class="d-inline" method="POST" action="{{ url_for('views.offer_action', property_id=offer.property_id, offer_number=offer.offer_number, action='reject') }}"><button class="btn btn-sm btn-outline-danger">Reject</button></form>{% endif %}
+    {% endif %}
+  </td>
+</tr>{% else %}<tr><td colspan="8" class="text-center py-5">No relevant offers yet.</td></tr>{% endfor %}
+</tbody></table></div></div></section>
+{% endblock %}

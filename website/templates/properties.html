@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Properties | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">PROPERTY DATABASE</span><h1>Browse Properties</h1><p>Search by the fields described in the project plan.</p></div></section>
+<section class="properties-page"><div class="container">
+  <div class="filter-panel"><form method="GET"><div class="form-row">
+    <div class="col-lg-3 col-md-6 mb-3"><label>Location</label><input class="form-control" name="location" value="{{ request.args.get('location','') }}" placeholder="Calgary"></div>
+    <div class="col-lg-2 col-md-6 mb-3"><label>Type</label><select class="form-control" name="type">{% for x in ['Any','Residential','Commercial','Land','Other'] %}<option {% if request.args.get('type','Any')==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 col-md-6 mb-3"><label>Max Price</label><input class="form-control" type="number" name="max_price" value="{{ request.args.get('max_price','') }}"></div>
+    <div class="col-lg-2 col-md-6 mb-3"><label>Min Sq. Ft.</label><input class="form-control" type="number" name="min_sqft" value="{{ request.args.get('min_sqft','') }}"></div>
+    <div class="col-lg-2 col-md-6 mb-3"><label>Built Since</label><input class="form-control" type="number" name="year_built" value="{{ request.args.get('year_built','') }}"></div>
+    <div class="col-lg-2 col-md-6 mb-3"><label>Review</label><select class="form-control" name="reviewed"><option value="">Any</option><option value="yes" {% if request.args.get('reviewed')=='yes' %}selected{% endif %}>Reviewed</option><option value="no" {% if request.args.get('reviewed')=='no' %}selected{% endif %}>Pending</option></select></div>
+    <div class="col-lg-3 col-md-6 mb-3"><label>Sort</label><select class="form-control" name="sort"><option value="newest">Newest</option><option value="price_low" {% if request.args.get('sort')=='price_low' %}selected{% endif %}>Price Low → High</option><option value="price_high" {% if request.args.get('sort')=='price_high' %}selected{% endif %}>Price High → Low</option><option value="size" {% if request.args.get('sort')=='size' %}selected{% endif %}>Largest</option><option value="year" {% if request.args.get('sort')=='year' %}selected{% endif %}>Newest Built</option></select></div>
+    <div class="col-lg-2 col-md-6 mb-3 d-flex align-items-end"><button class="btn btn-homegrid btn-block">Search</button></div>
+  </div></form></div>
+  <div class="results-heading"><h4>{{ properties|length }} properties found</h4>{% if user.is_authenticated %}<a class="btn btn-sm btn-homegrid" href="/property/add">Add Property</a>{% endif %}</div>
+  <div class="row">{% for property in properties %}<div class="col-lg-4 col-md-6 mb-4">{% include '_property_card.html' %}</div>{% else %}<div class="col-12"><div class="empty-state"><i class="fa fa-search"></i><h4>No properties match those filters.</h4></div></div>{% endfor %}</div>
+</div></section>
+{% endblock %}

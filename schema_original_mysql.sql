@@ -1,9 +1,9 @@
-CREATE DATABASE IF NOT EXISTS HOMEGRID;
+CREATE DATABASE HOMEGRID;
 
 USE HOMEGRID;
 
 CREATE TABLE PROPERTY (
-    property_id INT AUTO_INCREMENT PRIMARY KEY,
+    property_id INT NOT NULL PRIMARY KEY,
     description VARCHAR(255),
     square_footage INT,
     year_built INT,
@@ -46,7 +46,7 @@ CREATE TABLE OTHER (
 );
 
 CREATE TABLE PEOPLE (
-    person_id INT AUTO_INCREMENT PRIMARY KEY,
+    person_id INT NOT NULL PRIMARY KEY,
     first_name VARCHAR(255),
     last_name VARCHAR(255),
     email VARCHAR(255),

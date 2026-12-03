@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ property.title }} | HomeGrid{% endblock %}
+{% block content %}
+<section class="detail-page"><div class="container"><div class="row">
+  <div class="col-lg-7 mb-4"><div class="detail-image"><img src="{{ url_for('static', filename='images/' + property.image_filename) }}" alt="{{ property.title }}"></div></div>
+  {% set owner_ids = property.owners|map(attribute='person_id')|list %}
+  <div class="col-lg-5 mb-4"><div class="detail-panel">
+    <div class="d-flex justify-content-between align-items-start"><div><span class="eyebrow text-primary">{{ property.type_label }}</span><h1>{{ property.title }}</h1></div>{% if property.reviewed %}<span class="badge badge-success">Reviewed</span>{% else %}<span class="badge badge-warning">Pending Review</span>{% endif %}</div>
+    <p class="property-location"><i class="fa fa-map-marker"></i> {{ property.address }}, {{ property.city }}, {{ property.province }}</p>
+    <div class="detail-price">${{ '{:,.0f}'.format(property.current_price) }}</div>
+    <p>{{ property.description }}</p>
+    <div class="detail-grid"><div><small>Square Footage</small><strong>{{ '{:,}'.format(property.square_footage) }}</strong></div><div><small>Year Built</small><strong>{{ property.year_built or '—' }}</strong></div><div><small>Property ID</small><strong>{{ property.property_id }}</strong></div><div><small>Inspection</small><strong>{{ property.inspection_report }}</strong></div></div>
+
+    {% if user.is_authenticated %}
+      {% if user.is_customer() and user.is_buyer() and user.person_id not in owner_ids %}<a class="btn btn-homegrid btn-block mt-3" href="{{ url_for('views.make_offer', property_id=property.property_id) }}">Make an Offer</a>{% endif %}
+      {% if user.is_realtor() %}<a class="btn btn-homegrid btn-block mt-3" href="{{ url_for('views.make_offer', property_id=property.property_id) }}">Make Offer for Client</a>{% endif %}
+      {% if user.is_realtor() or user.person_id in owner_ids %}<a class="btn btn-outline-homegrid btn-block mt-2" href="{{ url_for('views.edit_property', property_id=property.property_id) }}">Edit Property</a>{% endif %}
+      {% if user.is_realtor() and not property.reviewed %}<form class="mt-2" method="POST" action="{{ url_for('views.review_property', property_id=property.property_id) }}"><button class="btn btn-success btn-block">Approve / Review Property</button></form>{% endif %}
+    {% endif %}
+  </div></div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-4"><div class="info-card"><h4>Owners</h4>{% for owner in property.owners %}<div class="info-row"><span>{{ owner.full_name }}</span><span>{{ owner.email }}</span></div>{% else %}<p>No owners assigned.</p>{% endfor %}</div></div>
+  <div class="col-lg-6 mb-4"><div class="info-card"><h4>Property Types</h4>
+    {% if property.residential %}<p><strong>Residential:</strong> floor plan {{ property.residential.floor_plan or '—' }}, {{ property.residential.number_rooms or '—' }} rooms, house # {{ property.residential.house_number or '—' }}</p>{% endif %}
+    {% if property.commercial %}<p><strong>Commercial:</strong> power capacity {{ property.commercial.power_capacity or '—' }}</p>{% endif %}
+    {% if property.land %}<p><strong>Land:</strong> ground quality {{ property.land.ground_quality or '—' }}</p>{% endif %}
+    {% if property.other_type %}<p><strong>Other:</strong> additional property classification.</p>{% endif %}
+  </div></div>
+  <div class="col-lg-6 mb-4"><div class="info-card"><h4>Utilities</h4><div class="tag-list">{% for u in property.utilities %}<span class="data-tag">{{ u.utilities }}</span>{% else %}<span>No utilities listed.</span>{% endfor %}</div></div></div>
+  <div class="col-lg-6 mb-4"><div class="info-card"><h4>Developments</h4><div class="tag-list">{% for d in property.developments %}<span class="data-tag">{{ d.small_development }}</span>{% else %}<span>No developments listed.</span>{% endfor %}</div></div></div>
+  <div class="col-lg-6 mb-4"><div class="info-card"><h4>Parent / Super Properties</h4>{% for p in property.parents %}<p><a href="{{ url_for('views.property_detail', property_id=p.property_id) }}">{{ p.title }}</a></p>{% else %}<p>None.</p>{% endfor %}</div></div>
+  <div class="col-lg-6 mb-4"><div class="info-card"><h4>Sub-properties</h4>{% for p in property.subproperties %}<p><a href="{{ url_for('views.property_detail', property_id=p.property_id) }}">{{ p.title }}</a></p>{% else %}<p>None.</p>{% endfor %}</div></div>
+</div>
+
+<div class="info-card mb-4"><h4>Purchase History</h4><div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Closing Price</th><th>Buyer</th><th>Seller</th><th>Handling Agents</th></tr></thead><tbody>{% for p in history %}<tr><td>{{ p.sale_date }}</td><td>${{ '{:,.0f}'.format(p.closing_price) }}</td><td>{{ p.buyer.person.full_name }}</td><td>{{ p.seller.person.full_name }}</td><td>{% for a in p.handling_agents %}{{ a.person.full_name }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td></tr>{% else %}<tr><td colspan="5">No purchase history.</td></tr>{% endfor %}</tbody></table></div></div>
+
+{% if user.is_authenticated and (user.is_realtor() or user.person_id in owner_ids) %}<div class="text-right mb-5"><form method="POST" action="{{ url_for('views.delete_property', property_id=property.property_id) }}" onsubmit="return confirm('Delete this property?')"><button class="btn btn-outline-danger">Delete Property</button></form></div>{% endif %}
+</div></section>
+{% endblock %}

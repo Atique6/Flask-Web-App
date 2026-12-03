@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if property else 'Add' }} Property | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">PROPERTY RECORD</span><h1>{{ 'Edit Property' if property else 'Add Property' }}</h1><p>HomeGrid supports overlapping property types, multiple owners, utilities, developments, and recursive sub-properties.</p></div></section>
+<section class="form-page"><div class="container"><div class="form-card"><form method="POST">
+  <div class="form-row">
+    <div class="form-group col-md-8"><label>Property Title</label><input class="form-control" name="title" required value="{{ property.title if property else '' }}"></div>
+    <div class="form-group col-md-4"><label>Current Listing Price</label><input class="form-control" type="number" name="current_price" required value="{{ property.current_price if property else '' }}"></div>
+    <div class="form-group col-md-12"><label>Description</label><textarea class="form-control" name="description" rows="3">{{ property.description if property else '' }}</textarea></div>
+    <div class="form-group col-md-8"><label>Address</label><input class="form-control" name="address" required value="{{ property.address if property else '' }}"></div>
+    <div class="form-group col-md-2"><label>City</label><input class="form-control" name="city" value="{{ property.city if property else 'Calgary' }}"></div>
+    <div class="form-group col-md-2"><label>Province</label><input class="form-control" name="province" value="{{ property.province if property else 'AB' }}"></div>
+    <div class="form-group col-md-4"><label>Square Footage</label><input class="form-control" type="number" name="square_footage" required value="{{ property.square_footage if property else '' }}"></div>
+    <div class="form-group col-md-4"><label>Year Built</label><input class="form-control" type="number" name="year_built" value="{{ property.year_built if property and property.year_built else '' }}"></div>
+    <div class="form-group col-md-4"><label>Image</label><select class="form-control" name="image_filename">{% for x in ['property1.jpg','property2.jpg','property3.jpg','property4.jpg','commercial.jpg','land.jpg'] %}<option {% if property and property.image_filename==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    <div class="form-group col-md-12"><label>Inspection Report</label><input class="form-control" name="inspection_report" value="{{ property.inspection_report if property else '' }}"></div>
+  </div>
+
+  <hr><h5>Property Types <small class="text-muted">(select at least one; multiple are allowed)</small></h5>
+  <div class="checkbox-grid mb-3">
+    {% set types = property.type_names if property else [] %}
+    {% for x in ['Residential','Commercial','Land','Other'] %}<label class="check-card"><input type="checkbox" name="property_types" value="{{ x }}" {% if x in types %}checked{% endif %}> {{ x }}</label>{% endfor %}
+  </div>
+  <div class="form-row">
+    <div class="form-group col-md-4"><label>Residential: Floor Plan</label><input class="form-control" name="floor_plan" value="{{ property.residential.floor_plan if property and property.residential else '' }}"></div>
+    <div class="form-group col-md-4"><label>Residential: Number of Rooms</label><input class="form-control" type="number" name="number_rooms" value="{{ property.residential.number_rooms if property and property.residential and property.residential.number_rooms else '' }}"></div>
+    <div class="form-group col-md-4"><label>Residential: House Number</label><input class="form-control" type="number" name="house_number" value="{{ property.residential.house_number if property and property.residential and property.residential.house_number else '' }}"></div>
+    <div class="form-group col-md-6"><label>Commercial: Power Capacity</label><input class="form-control" name="power_capacity" value="{{ property.commercial.power_capacity if property and property.commercial else '' }}"></div>
+    <div class="form-group col-md-6"><label>Land: Ground Quality</label><input class="form-control" name="ground_quality" value="{{ property.land.ground_quality if property and property.land else '' }}"></div>
+  </div>
+
+  <hr><h5>Connected Property Information</h5>
+  <div class="form-row">
+    <div class="form-group col-md-6"><label>Utilities <small>(comma separated)</small></label><input class="form-control" name="utilities" value="{% if property %}{{ property.utilities|map(attribute='utilities')|join(', ') }}{% endif %}"></div>
+    <div class="form-group col-md-6"><label>Developments <small>(comma separated)</small></label><input class="form-control" name="developments" value="{% if property %}{{ property.developments|map(attribute='small_development')|join(', ') }}{% endif %}"></div>
+    <div class="form-group col-md-12"><label>Parent / Super Properties <small>(Ctrl/Cmd-click for multiple)</small></label><select class="form-control multi-select" name="parent_ids" multiple>{% set parent_ids = property.parents|map(attribute='property_id')|list if property else [] %}{% for p in parent_options %}{% if not property or p.property_id != property.property_id %}<option value="{{ p.property_id }}" {% if p.property_id in parent_ids %}selected{% endif %}>{{ p.title }} — {{ p.address }}</option>{% endif %}{% endfor %}</select></div>
+    {% if user.is_realtor() %}<div class="form-group col-md-12"><label>Property Owners <small>(Ctrl/Cmd-click for multiple)</small></label><select class="form-control multi-select" name="owner_ids" multiple>{% set owner_ids = property.owners|map(attribute='person_id')|list if property else [] %}{% for p in people %}<option value="{{ p.person_id }}" {% if p.person_id in owner_ids %}selected{% endif %}>{{ p.full_name }} — {{ p.email }}</option>{% endfor %}</select></div>{% endif %}
+  </div>
+
+  <button class="btn btn-homegrid">{{ 'Save Changes' if property else 'Add Property' }}</button>
+  {% if property %}<a class="btn btn-link" href="{{ url_for('views.property_detail', property_id=property.property_id) }}">Cancel</a>{% endif %}
+</form></div></div></section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Purchases | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">TRANSACTIONS</span><h1>Purchase History</h1><p>Completed real estate transactions connected to you or your clients.</p></div></section>
+<section class="table-page"><div class="container"><div class="table-responsive table-card"><table class="table"><thead><tr><th>Date</th><th>Property</th><th>Accepted Offer</th><th>Buyer of Record</th><th>Seller of Record</th><th>Closing Price</th><th>Handling Agent(s)</th></tr></thead><tbody>
+{% for p in purchases %}<tr><td>{{ p.sale_date }}</td><td><a href="{{ url_for('views.property_detail', property_id=p.property_id) }}">{{ p.property.title }}</a></td><td>#{{ p.offer_number }}</td><td>{{ p.buyer.person.full_name }}</td><td>{{ p.seller.person.full_name }}</td><td>${{ '{:,.0f}'.format(p.closing_price) }}</td><td>{% for a in p.handling_agents %}{{ a.person.full_name }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td></tr>{% else %}<tr><td colspan="7" class="text-center py-5">No purchases yet.</td></tr>{% endfor %}
+</tbody></table></div></div></section>
+{% endblock %}

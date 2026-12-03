@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Customer Dashboard | HomeGrid{% endblock %}
+{% block content %}
+<section class="dashboard-header"><div class="container"><span class="eyebrow text-primary">CUSTOMER DASHBOARD</span><h1>Welcome, {{ user.first_name }}.</h1><p>{% if user.is_buyer() %}Buyer{% endif %}{% if user.is_buyer() and user.is_seller() %} and {% endif %}{% if user.is_seller() %}Seller{% endif %} tools are available based on your customer roles.</p></div></section>
+<section class="dashboard-section"><div class="container"><div class="stat-row"><div class="stat-card"><strong>{{ my_properties }}</strong><span>Owned Properties</span></div><div class="stat-card"><strong>{{ my_offers }}</strong><span>Relevant Offers</span></div><div class="stat-card"><strong>{{ my_purchases }}</strong><span>Purchases</span></div><div class="stat-card"><strong>{{ agent_count }}</strong><span>Agents</span></div></div><div class="row">
+  {% set tools=[('fa-search','Browse Properties','Search and filter by type, price, square footage, year and review status.','/properties'),('fa-plus','Add Property','Seller customers can add a property pending review.','/property/add'),('fa-file-text-o','My Offers','View, edit, accept or reject offers relevant to you.','/offers'),('fa-user','Real Estate Agents','Browse agents and manage who represents you.','/agents'),('fa-money','My Purchases','View completed purchases and sales.','/purchases'),('fa-cog','My Profile','Manage personal info and Buyer/Seller preferences.','/profile')] %}
+  {% for icon,title,text,link in tools %}<div class="col-lg-4 col-md-6 mb-4"><a class="dashboard-tool" href="{{ link }}"><div class="dashboard-icon"><i class="fa {{ icon }}"></i></div><h5>{{ title }}</h5><p>{{ text }}</p><span class="open-tool">Open <i class="fa fa-arrow-right"></i></span></a></div>{% endfor %}
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Make Offer | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">OFFER</span><h1>Make an Offer</h1><p>{{ property.title }} · {{ property.address }}</p></div></section>
+<section class="form-page"><div class="container"><div class="form-card"><form method="POST">
+  {% if user.is_realtor() %}<div class="form-group"><label>Buyer Clients <small>(select one or more)</small></label><select class="form-control multi-select" name="buyer_ids" multiple required>{% for buyer in buyer_people %}<option value="{{ buyer.person_id }}">{{ buyer.full_name }} — {{ buyer.email }}</option>{% endfor %}</select></div>{% else %}<p><strong>Buyer:</strong> {{ user.full_name }}</p>{% endif %}
+  <p><strong>Seller(s):</strong> {% for owner in property.owners if owner.is_seller() %}{{ owner.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  <div class="form-group"><label>Offer Amount</label><input class="form-control" type="number" name="amount" required value="{{ property.current_price }}"></div>
+  <div class="form-group"><label>Deadline</label><input class="form-control" type="date" name="deadline"></div>
+  <div class="form-group"><label>Contract / Notes</label><textarea class="form-control" name="contract" rows="4">Standard purchase offer</textarea></div>
+  <button class="btn btn-homegrid">Submit Offer</button>
+</form></div></div></section>
+{% endblock %}

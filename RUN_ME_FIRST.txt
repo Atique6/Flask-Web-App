@@ -1,0 +1,25 @@
+HOMEGRID FINAL SQLITE VERSION
+
+1. Open this folder directly in VS Code.
+2. Open Terminal in VS Code.
+3. Run:
+
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   python seed.py
+   python main.py
+
+4. Open http://127.0.0.1:5001
+
+All demo passwords: password123
+
+customer@homegrid.ca  -> Buyer customer
+seller@homegrid.ca    -> Seller customer
+both@homegrid.ca      -> Buyer + Seller customer
+realtor@homegrid.ca   -> Realtor
+realtor2@homegrid.ca  -> Second Realtor
+
+IMPORTANT:
+python seed.py resets the demo database. After you have data you want to keep,
+start with only: python main.py

@@ -1,0 +1,18 @@
+<div class="property-card">
+  <div class="property-image-wrapper">
+    <img src="{{ url_for('static', filename='images/' + property.image_filename) }}" alt="{{ property.title }}">
+    <span class="property-badge">{{ property.type_label }}</span>
+    {% if property.reviewed %}<span class="reviewed-badge"><i class="fa fa-check-circle"></i> Reviewed</span>{% else %}<span class="pending-badge">Pending Review</span>{% endif %}
+  </div>
+  <div class="property-card-body">
+    <h5>{{ property.title }}</h5>
+    <p class="property-location"><i class="fa fa-map-marker"></i> {{ property.address }}, {{ property.city }}, {{ property.province }}</p>
+    <div class="property-price">${{ '{:,.0f}'.format(property.current_price) }}</div>
+    <div class="property-details">
+      <span><i class="fa fa-arrows-alt"></i> {{ '{:,}'.format(property.square_footage) }} sq ft</span>
+      {% if property.residential and property.residential.number_rooms %}<span><i class="fa fa-bed"></i> {{ property.residential.number_rooms }} rooms</span>{% endif %}
+      {% if property.year_built %}<span><i class="fa fa-calendar"></i> {{ property.year_built }}</span>{% endif %}
+    </div>
+    <a class="btn btn-outline-homegrid btn-block mt-3" href="{{ url_for('views.property_detail', property_id=property.property_id) }}">View Property</a>
+  </div>
+</div>

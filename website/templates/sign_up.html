@@ -1,44 +1,28 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Sign Up | HomeGrid{% endblock %}
 {% block content %}
-<section class="auth-page">
-  <div class="container">
-    <div class="auth-card row no-gutters">
-      <div class="col-lg-6 auth-image signup-image">
-        <div class="auth-image-overlay">
-          <span class="eyebrow light-eyebrow">JOIN HOMEGRID</span>
-          <h2>Make property searching simpler.</h2>
-          <p>Create an account to access a more organized real estate experience.</p>
-        </div>
-      </div>
-      <div class="col-lg-6 auth-form-side">
-        <div class="auth-form-wrapper">
-          <a class="auth-brand" href="/"><i class="fa fa-home"></i> Home<span>Grid</span></a>
-          <h3>Create an Account</h3>
-          <p class="auth-intro">Get started with HomeGrid.</p>
-          <form method="POST">
-            <div class="form-group">
-              <label for="email">Email Address</label>
-              <input type="email" class="form-control" id="email" name="email" placeholder="Enter email" />
-            </div>
-            <div class="form-group">
-              <label for="firstName">First Name</label>
-              <input type="text" class="form-control" id="firstName" name="firstName" placeholder="Enter first name" />
-            </div>
-            <div class="form-group">
-              <label for="password1">Password</label>
-              <input type="password" class="form-control" id="password1" name="password1" placeholder="Enter password" />
-            </div>
-            <div class="form-group">
-              <label for="password2">Confirm Password</label>
-              <input type="password" class="form-control" id="password2" name="password2" placeholder="Confirm password" />
-            </div>
-            <button type="submit" class="btn btn-homegrid btn-block auth-submit">Create Account</button>
-          </form>
-          <p class="auth-switch">Already have an account? <a href="/login">Login</a></p>
-        </div>
-      </div>
+<section class="auth-page"><div class="container"><div class="auth-card row no-gutters">
+  <div class="col-lg-5 auth-image signup-image"><div class="auth-image-overlay"><span class="eyebrow light-eyebrow">JOIN HOMEGRID</span><h2>Choose how you use HomeGrid.</h2><p>People register as either Customers or Real Estate Agents. Customers must be Buyers, Sellers, or both.</p></div></div>
+  <div class="col-lg-7 auth-form-side"><div class="auth-form-wrapper wide-form"><a class="auth-brand" href="/"><i class="fa fa-home"></i> Home<span class="brand-grid">Grid</span></a><h3>Create an Account</h3><form method="POST">
+    <div class="form-row">
+      <div class="form-group col-md-6"><label>Account Type</label><select class="form-control" name="account_type" id="accountType"><option value="customer">Customer</option><option value="realtor">Real Estate Agent</option></select></div>
+      <div class="form-group col-md-6"><label>Email</label><input class="form-control" name="email" type="email" required></div>
+      <div class="form-group col-md-6"><label>First Name</label><input class="form-control" name="firstName" required></div>
+      <div class="form-group col-md-6"><label>Last Name</label><input class="form-control" name="lastName"></div>
+      <div class="form-group col-md-6"><label>Phone Number</label><input class="form-control" name="phoneNumber"></div>
+      <div class="form-group col-md-6"><label>Password</label><input class="form-control" name="password1" type="password" required></div>
+      <div class="form-group col-md-6"><label>Confirm Password</label><input class="form-control" name="password2" type="password" required></div>
     </div>
-  </div>
-</section>
+
+    <div id="customerFields">
+      <hr><h5>Customer Roles</h5><div class="checkbox-grid mb-3"><label class="check-card"><input type="checkbox" name="customer_roles" value="buyer" checked> Buyer</label><label class="check-card"><input type="checkbox" name="customer_roles" value="seller"> Seller</label></div>
+      <div class="form-row"><div class="form-group col-md-6"><label>Preferred Property</label><input class="form-control" name="preferred_property" placeholder="Residential, land, etc."></div><div class="form-group col-md-6"><label>Preferred Communication</label><select class="form-control" name="preferred_communication"><option>Email</option><option>Phone</option><option>Text</option></select></div></div>
+    </div>
+
+    <div id="realtorFields"><hr><div class="form-row"><div class="form-group col-md-6"><label>License Number</label><input class="form-control" name="licenseNumber"></div><div class="form-group col-md-6"><label>Agency</label><input class="form-control" name="agency"></div></div></div>
+
+    <button class="btn btn-homegrid btn-block auth-submit">Create Account</button>
+  </form><p class="auth-switch">Already have an account? <a href="/login">Login</a></p></div></div>
+</div></div></section>
 {% endblock %}
+{% block scripts %}<script>function toggleAccount(){const realtor=document.getElementById('accountType').value==='realtor';document.getElementById('realtorFields').style.display=realtor?'block':'none';document.getElementById('customerFields').style.display=realtor?'none':'block';}document.getElementById('accountType').addEventListener('change',toggleAccount);toggleAccount();</script>{% endblock %}

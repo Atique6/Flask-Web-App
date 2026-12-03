@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Clients | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">CLIENT MANAGEMENT</span><h1>My Clients</h1><p>Agents may represent multiple customers, and customers may work with multiple agents.</p></div></section>
+<section class="cards-page"><div class="container">
+  <div class="form-card mb-4"><form class="form-row" method="POST" action="/clients/add"><div class="col-md-9"><label>Add Customer</label><select class="form-control" name="customer_id">{% for c in available %}<option value="{{ c.person_id }}">{{ c.full_name }} — {{ c.email }}{% if c.is_buyer() %} · Buyer{% endif %}{% if c.is_seller() %} · Seller{% endif %}</option>{% endfor %}</select></div><div class="col-md-3 d-flex align-items-end"><button class="btn btn-homegrid btn-block">Add Client</button></div></form></div>
+  <div class="row">{% for c in clients %}<div class="col-md-6 mb-4"><div class="client-card"><div><h5>{{ c.full_name }}</h5><p>{{ c.email }} · {{ c.phone_number or 'No phone' }}</p><small>{% if c.is_buyer() %}Buyer{% endif %}{% if c.is_buyer() and c.is_seller() %} & {% endif %}{% if c.is_seller() %}Seller{% endif %}</small></div><form method="POST" action="{{ url_for('views.remove_client', customer_id=c.person_id) }}"><button class="btn btn-outline-danger btn-sm">Remove</button></form></div></div>{% else %}<div class="col-12"><div class="empty-state"><h4>No clients yet.</h4></div></div>{% endfor %}</div>
+</div></section>
+{% endblock %}

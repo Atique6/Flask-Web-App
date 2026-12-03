@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Edit Offer | HomeGrid{% endblock %}
+{% block content %}
+<section class="page-header"><div class="container"><span class="eyebrow text-primary">EDIT ACTIVE OFFER</span><h1>Offer #{{ offer.offer_number }}</h1><p>{{ offer.property.title }}</p></div></section>
+<section class="form-page"><div class="container"><div class="form-card"><form method="POST">
+  <div class="form-group"><label>Offer Amount</label><input class="form-control" type="number" name="amount" value="{{ offer.asking_price }}" required></div>
+  <div class="form-group"><label>Deadline</label><input class="form-control" type="date" name="deadline" value="{{ offer.deadline if offer.deadline else '' }}"></div>
+  <div class="form-group"><label>Contract / Notes</label><textarea class="form-control" name="contract" rows="4">{{ offer.contract }}</textarea></div>
+  <button class="btn btn-homegrid">Save Offer</button><a class="btn btn-link" href="/offers">Cancel</a>
+</form></div></div></section>
+{% endblock %}

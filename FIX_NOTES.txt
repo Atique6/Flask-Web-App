@@ -1,0 +1,16 @@
+HOMEGRID SQLITE FINAL - CORRECTIONS
+
+Fixed after the first release:
+
+1. Offer/Purchase model startup error
+   - Cause: the SQLAlchemy relationship named `property` shadowed Python's
+     built-in @property decorator inside those model classes.
+   - Fix: computed properties now explicitly use builtins.property.
+
+2. Navbar HomeGrid logo
+   - Cause: CSS intended to make the word "Grid" blue also colored the
+     navbar house icon blue, making it disappear against its blue background.
+   - Fix: navbar now uses the same visible navy house icon style as the
+     Login and Sign Up HomeGrid logos.
+
+No MySQL installation is required for this version.

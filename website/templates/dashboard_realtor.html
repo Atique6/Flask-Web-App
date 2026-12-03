@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Realtor Dashboard | HomeGrid{% endblock %}
+{% block content %}
+<section class="dashboard-header"><div class="container"><span class="eyebrow text-primary">REAL ESTATE AGENT DASHBOARD</span><h1>Welcome, {{ user.first_name }}.</h1><p>Manage clients, property records, reviews, offers, and purchases you handle.</p></div></section>
+<section class="dashboard-section"><div class="container"><div class="stat-row"><div class="stat-card"><strong>{{ client_count }}</strong><span>Clients</span></div><div class="stat-card"><strong>{{ pending_count }}</strong><span>Pending Reviews</span></div><div class="stat-card"><strong>{{ offer_count }}</strong><span>Relevant Active Offers</span></div><div class="stat-card"><strong>{{ purchase_count }}</strong><span>Handled Purchases</span></div></div><div class="row">
+  {% set tools=[('fa-search','Browse Properties','Search all property records and view purchase history.','/properties'),('fa-plus','Add Property','Add a reviewed property with multiple owners and types.','/property/add'),('fa-check-circle','Review Properties','Approve customer-submitted property information.','/review-queue'),('fa-users','Manage Clients','Add or remove customers you represent.','/clients'),('fa-file-text-o','Client Offers','Browse and edit offers relevant to your clients.','/offers'),('fa-money','Purchases','View purchases you handled.','/purchases'),('fa-cog','My Profile','Manage agency and personal information.','/profile')] %}
+  {% for icon,title,text,link in tools %}<div class="col-lg-4 col-md-6 mb-4"><a class="dashboard-tool" href="{{ link }}"><div class="dashboard-icon"><i class="fa {{ icon }}"></i></div><h5>{{ title }}</h5><p>{{ text }}</p><span class="open-tool">Open <i class="fa fa-arrow-right"></i></span></a></div>{% endfor %}
+</div></div></section>
+{% endblock %}
