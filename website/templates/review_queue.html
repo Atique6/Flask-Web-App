@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Review Queue | HomeGrid{% endblock %}
+{% from '_pagination.html' import render_pagination with context %}
 {% block content %}
 <section class="page-header"><div class="container"><span class="eyebrow text-primary">PROPERTY REVIEW</span><h1>Pending Review</h1><p>Customer-added or customer-modified properties remain pending until reviewed by a real estate agent.</p></div></section>
-<section class="properties-page"><div class="container"><div class="row">{% for property in properties %}<div class="col-lg-4 col-md-6 mb-4">{% include '_property_card.html' %}<form class="mt-2" method="POST" action="{{ url_for('views.review_property', property_id=property.property_id) }}"><button class="btn btn-success btn-block">Approve Property</button></form></div>{% else %}<div class="col-12"><div class="empty-state"><i class="fa fa-check-circle"></i><h4>Nothing waiting for review.</h4></div></div>{% endfor %}</div></div></section>
+<section class="properties-page"><div class="container"><div class="row">{% for property in properties %}<div class="col-lg-4 col-md-6 mb-4">{% include '_property_card.html' %}<form class="mt-2" method="POST" action="{{ url_for('views.review_property', property_id=property.property_id) }}"><button class="btn btn-success btn-block">Approve Property</button></form></div>{% else %}<div class="col-12"><div class="empty-state"><i class="fa fa-check-circle"></i><h4>Nothing waiting for review.</h4></div></div>{% endfor %}</div>{{ render_pagination(properties) }}</div></section>
 {% endblock %}

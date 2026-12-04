@@ -14,6 +14,16 @@ from .models import (
 
 
 views = Blueprint('views', __name__)
+PROPERTY_PAGE_SIZE = 12
+LIST_PAGE_SIZE = 10
+
+
+def paginate_query(query, per_page=LIST_PAGE_SIZE):
+    return query.paginate(
+        page=request.args.get('page', 1, type=int),
+        per_page=per_page,
+        error_out=False,
+    )
 
 
 def get_offer_or_404(property_id, offer_number):
@@ -230,7 +240,8 @@ def properties():
     else:
         query = query.order_by(Property.property_id.desc())
 
-    return render_template('properties.html', user=current_user, properties=query.all())
+    properties = paginate_query(query, PROPERTY_PAGE_SIZE)
+    return render_template('properties.html', user=current_user, properties=properties)
 
 
 @views.route('/property/<int:property_id>')
@@ -552,16 +563,25 @@ def edit_offer(property_id, offer_number):
 @views.route('/offers')
 @login_required
 def offers():
-    all_offers = Offer.query.order_by(Offer.created_at.desc()).all()
     if current_user.is_realtor():
         agent = current_agent_profile()
-        rows = [offer for offer in all_offers if realtor_offer_relevant(offer, agent)]
+        client_ids = agent_client_ids(agent)
+        query = Offer.query.filter(
+            or_(
+                Offer.buy_links.any(Buy.buyer_id.in_(client_ids)),
+                Offer.sell_links.any(Sell.seller_id.in_(client_ids)),
+            )
+        ) if client_ids else Offer.query.filter(False)
     else:
-        rows = [
-            offer for offer in all_offers
-            if current_user.person_id in set(offer_buyer_ids(offer) + offer_seller_ids(offer))
-        ]
-    return render_template('offers.html', user=current_user, offers=rows)
+        person_id = current_user.person_id
+        query = Offer.query.filter(
+            or_(
+                Offer.buy_links.any(Buy.buyer_id == person_id),
+                Offer.sell_links.any(Sell.seller_id == person_id),
+            )
+        )
+    offers_page = paginate_query(query.order_by(Offer.created_at.desc(), Offer.offer_number.desc()))
+    return render_template('offers.html', user=current_user, offers=offers_page)
 
 
 @views.route('/offer/<int:property_id>/<int:offer_number>/<action>', methods=['POST'])
@@ -643,27 +663,41 @@ def offer_action(property_id, offer_number, action):
 def purchases():
     if current_user.is_realtor():
         agent = current_agent_profile()
-        links = Handling.query.filter_by(agent_id=agent.person_id, license_number=agent.license_number).all()
-        rows = sorted([link.purchase for link in links], key=lambda p: p.sale_date, reverse=True)
+        query = Purchase.query.join(
+            Handling,
+            (Handling.sale_date == Purchase.sale_date)
+            & (Handling.property_id == Purchase.property_id),
+        ).filter_by(agent_id=agent.person_id, license_number=agent.license_number)
     else:
-        rows = [
-            p for p in Purchase.query.order_by(Purchase.sale_date.desc()).all()
-            if current_user.person_id in set(offer_buyer_ids(p.offer) + offer_seller_ids(p.offer))
-        ]
-    return render_template('purchases.html', user=current_user, purchases=rows)
+        person_id = current_user.person_id
+        query = Purchase.query.filter(
+            Purchase.offer.has(
+                or_(
+                    Offer.buy_links.any(Buy.buyer_id == person_id),
+                    Offer.sell_links.any(Sell.seller_id == person_id),
+                )
+            )
+        )
+    purchases_page = paginate_query(
+        query.order_by(Purchase.sale_date.desc(), Purchase.property_id.desc())
+    )
+    return render_template('purchases.html', user=current_user, purchases=purchases_page)
 
 
 @views.route('/agents')
 @login_required
 def agents():
-    agents = RealEstateAgent.query.join(Person, Person.person_id == RealEstateAgent.person_id).order_by(Person.first_name).all()
+    agents_query = RealEstateAgent.query.join(
+        Person, Person.person_id == RealEstateAgent.person_id
+    ).order_by(Person.first_name, Person.last_name, RealEstateAgent.license_number)
+    agents_page = paginate_query(agents_query)
     my_links = set()
     if current_user.is_customer():
         my_links = {
             (x.agent_id, x.license_number)
             for x in AgentFor.query.filter_by(customer_id=current_user.person_id).all()
         }
-    return render_template('agents.html', user=current_user, agents=agents, my_links=my_links)
+    return render_template('agents.html', user=current_user, agents=agents_page, my_links=my_links)
 
 
 @views.route('/agent/<int:agent_id>/<license_number>/toggle', methods=['POST'])
@@ -699,10 +733,17 @@ def toggle_agent(agent_id, license_number):
 def clients():
     realtor_required()
     agent = current_agent_profile()
-    links = AgentFor.query.filter_by(agent_id=agent.person_id, license_number=agent.license_number).all()
-    clients = [row.customer.person for row in links]
+    clients_query = Person.query.join(
+        Customer, Customer.person_id == Person.person_id
+    ).join(
+        AgentFor, AgentFor.customer_id == Customer.person_id
+    ).filter(
+        AgentFor.agent_id == agent.person_id,
+        AgentFor.license_number == agent.license_number,
+    ).order_by(Person.first_name, Person.last_name)
+    clients_page = paginate_query(clients_query)
     available = Person.query.join(Customer, Customer.person_id == Person.person_id).order_by(Person.first_name).all()
-    return render_template('clients.html', user=current_user, clients=clients, available=available)
+    return render_template('clients.html', user=current_user, clients=clients_page, available=available)
 
 
 @views.route('/clients/add', methods=['POST'])
@@ -751,5 +792,6 @@ def remove_client(customer_id):
 @login_required
 def review_queue():
     realtor_required()
-    rows = Property.query.filter_by(reviewed=False).order_by(Property.property_id.desc()).all()
-    return render_template('review_queue.html', user=current_user, properties=rows)
+    query = Property.query.filter_by(reviewed=False).order_by(Property.property_id.desc())
+    properties_page = paginate_query(query, PROPERTY_PAGE_SIZE)
+    return render_template('review_queue.html', user=current_user, properties=properties_page)

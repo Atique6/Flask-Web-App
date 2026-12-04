@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Offers | HomeGrid{% endblock %}
+{% from '_pagination.html' import render_pagination with context %}
 {% block content %}
 <section class="page-header"><div class="container"><span class="eyebrow text-primary">OFFERS</span><h1>Relevant Offers</h1><p>Offers involving you or your clients.</p></div></section>
 <section class="table-page"><div class="container"><div class="table-responsive table-card"><table class="table"><thead><tr><th>Offer</th><th>Property</th><th>Buyer(s)</th><th>Seller(s)</th><th>Amount</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead><tbody>
@@ -18,5 +19,5 @@
     {% endif %}
   </td>
 </tr>{% else %}<tr><td colspan="8" class="text-center py-5">No relevant offers yet.</td></tr>{% endfor %}
-</tbody></table></div></div></section>
+</tbody></table></div>{{ render_pagination(offers) }}</div></section>
 {% endblock %}
