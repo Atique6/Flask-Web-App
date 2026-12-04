@@ -2,6 +2,7 @@ from datetime import date, datetime
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
 from flask_login import current_user, login_required
 from sqlalchemy import or_
+from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.exc import IntegrityError
 
 from . import db
@@ -597,6 +598,11 @@ def offers():
                 Offer.sell_links.any(Sell.seller_id == person_id),
             )
         )
+    query = query.options(
+        joinedload(Offer.property),
+        selectinload(Offer.buy_links).joinedload(Buy.buyer).joinedload(Buyer.person),
+        selectinload(Offer.sell_links).joinedload(Sell.seller).joinedload(Seller.person),
+    )
     offers_page = paginate_query(query.order_by(Offer.created_at.desc(), Offer.offer_number.desc()))
     return render_template('offers.html', user=current_user, offers=offers_page)
 
@@ -695,6 +701,14 @@ def purchases():
                 )
             )
         )
+    query = query.options(
+        joinedload(Purchase.property),
+        joinedload(Purchase.buyer).joinedload(Buyer.person),
+        joinedload(Purchase.seller).joinedload(Seller.person),
+        selectinload(Purchase.handling_links)
+        .joinedload(Handling.agent)
+        .joinedload(RealEstateAgent.person),
+    )
     purchases_page = paginate_query(
         query.order_by(Purchase.sale_date.desc(), Purchase.property_id.desc())
     )
