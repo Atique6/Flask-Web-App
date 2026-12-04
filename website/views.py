@@ -262,24 +262,41 @@ def dashboard():
         agent = current_agent_profile()
         client_count = AgentFor.query.filter_by(agent_id=agent.person_id, license_number=agent.license_number).count()
         pending_count = Property.query.filter_by(reviewed=False).count()
-        relevant_offers = [o for o in Offer.query.filter_by(is_active=True).all() if realtor_offer_relevant(o, agent)]
+        client_ids = agent_client_ids(agent)
+        if client_ids:
+            offer_count = Offer.query.filter(
+                Offer.is_active.is_(True),
+                or_(
+                    Offer.buy_links.any(Buy.buyer_id.in_(client_ids)),
+                    Offer.sell_links.any(Sell.seller_id.in_(client_ids)),
+                ),
+            ).count()
+        else:
+            offer_count = 0
         handled = Handling.query.filter_by(agent_id=agent.person_id, license_number=agent.license_number).count()
         return render_template(
             'dashboard_realtor.html', user=current_user,
             client_count=client_count, pending_count=pending_count,
-            offer_count=len(relevant_offers), purchase_count=handled,
+            offer_count=offer_count, purchase_count=handled,
         )
 
-    my_properties = Own.query.filter_by(person_id=current_user.person_id).count()
-    my_offers = len([
-        o for o in Offer.query.all()
-        if current_user.person_id in set(offer_buyer_ids(o) + offer_seller_ids(o))
-    ])
-    my_purchases = len([
-        p for p in Purchase.query.all()
-        if current_user.person_id in set(offer_buyer_ids(p.offer) + offer_seller_ids(p.offer))
-    ])
-    agent_count = AgentFor.query.filter_by(customer_id=current_user.person_id).count()
+    person_id = current_user.person_id
+    my_properties = Own.query.filter_by(person_id=person_id).count()
+    my_offers = Offer.query.filter(
+        or_(
+            Offer.buy_links.any(Buy.buyer_id == person_id),
+            Offer.sell_links.any(Sell.seller_id == person_id),
+        )
+    ).count()
+    my_purchases = Purchase.query.filter(
+        Purchase.offer.has(
+            or_(
+                Offer.buy_links.any(Buy.buyer_id == person_id),
+                Offer.sell_links.any(Sell.seller_id == person_id),
+            )
+        )
+    ).count()
+    agent_count = AgentFor.query.filter_by(customer_id=person_id).count()
     return render_template(
         'dashboard_customer.html', user=current_user,
         my_properties=my_properties, my_offers=my_offers,
